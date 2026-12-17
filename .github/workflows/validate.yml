@@ -1,0 +1,28 @@
+name: Validate Roblox project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rojo
+        run: |
+          curl -L https://github.com/rojo-rbx/rojo/releases/download/v7.4.4/rojo-7.4.4-linux-x86_64.zip -o rojo.zip
+          unzip rojo.zip -d rojo-bin
+          chmod +x rojo-bin/rojo
+          sudo mv rojo-bin/rojo /usr/local/bin/rojo
+      - name: Validate project mapping and build place
+        run: rojo build default.project.json -o /tmp/CritterHeist.rbxlx
+      - name: Check required source files
+        run: |
+          test -s src/shared/Config.lua
+          test -s src/server/Main.server.lua
+          test -s src/client/Main.client.lua
+          test -s AI_HANDOFF.md
