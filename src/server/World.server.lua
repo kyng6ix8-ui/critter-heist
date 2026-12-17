@@ -58,9 +58,17 @@ spawn.Neutral = true
 spawn.Duration = 0
 spawn.Parent = home
 
--- Bridges link the starter island to the two progression zones.
-part("Wooden Bridge to Forest", Vector3.new(150, 2, 18), Vector3.new(170, 1, 0), Color3.fromRGB(119, 83, 54), Enum.Material.WoodPlanks, world)
-part("Crystal Bridge to Starfall", Vector3.new(145, 2, 16), Vector3.new(355, 5, 0), Color3.fromRGB(104, 194, 220), Enum.Material.Glass, world)
+-- Sloped bridges meet each island at its actual grass-surface height.
+local function bridge(name, x1, y1, x2, y2, width, color, material)
+    local dx, dy = x2 - x1, y2 - y1
+    local length = math.sqrt(dx * dx + dy * dy) + 10
+    local angle = math.atan2(dy, dx)
+    local plank = part(name, Vector3.new(length, 2, width), Vector3.new((x1 + x2) / 2, (y1 + y2) / 2 - 1, 0), color, material, world)
+    plank.CFrame = CFrame.new(plank.Position) * CFrame.Angles(0, 0, angle)
+    return plank
+end
+bridge("Wooden Bridge to Forest", 106, 4, 167, 8, 18, Color3.fromRGB(119, 83, 54), Enum.Material.WoodPlanks)
+bridge("Crystal Bridge to Starfall", 323, 8, 399, 14, 16, Color3.fromRGB(104, 194, 220), Enum.Material.Glass)
 
 local function tree(parent, x, z, scale, leafColor)
     local baseY = parent == home and 5 or (parent == forest and 9 or 15)
