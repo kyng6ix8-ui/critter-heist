@@ -89,11 +89,18 @@ HatchRequest.OnServerInvoke = function(player, eggName)
 
     local pool = Config.Eggs[eggName]
     local total = 0
-    for _, pet in ipairs(pool) do total += pet.Weight end
+    local lucky = player:GetAttribute("Pass_LuckyHatcher") == true
+    for _, pet in ipairs(pool) do
+        local weight = pet.Weight
+        if lucky and (pet.Rarity == "Rare" or pet.Rarity == "Legendary") then weight *= 1.5 end
+        total += weight
+    end
     local roll = math.random(1, total)
     local chosen
     for _, pet in ipairs(pool) do
-        roll -= pet.Weight
+        local weight = pet.Weight
+        if lucky and (pet.Rarity == "Rare" or pet.Rarity == "Legendary") then weight *= 1.5 end
+        roll -= weight
         if roll <= 0 then chosen = pet break end
     end
     if not chosen then return false, "Hatching failed. Try again." end
@@ -116,7 +123,8 @@ EquipRequest.OnServerInvoke = function(player, uid)
     for i, equippedUid in ipairs(data.Equipped) do
         if equippedUid == uid then table.remove(data.Equipped, i); sendState(player); return true, "Unequipped." end
     end
-    if #data.Equipped >= Config.MaxEquipped then return false, "Your team is full." end
+    local equipLimit = Config.MaxEquipped + (player:GetAttribute("Pass_ExtraSlots") and 2 or 0)
+    if #data.Equipped >= equipLimit then return false, "Your team is full." end
     table.insert(data.Equipped, uid)
     sendState(player)
     return true, "Equipped."
@@ -131,7 +139,8 @@ SellRequest.OnServerInvoke = function(player, uid)
             for j, equippedUid in ipairs(data.Equipped) do
                 if equippedUid == uid then table.remove(data.Equipped, j) break end
             end
-            local value = math.max(10, math.floor((tonumber(pet.Power) or 1) * 20))
+            local multiplier = player:GetAttribute("Pass_VIP") and 2 or 1
+            local value = math.max(10, math.floor((tonumber(pet.Power) or 1) * 20 * multiplier))
             table.remove(data.Pets, i)
             data.Coins += value
             sendState(player)
