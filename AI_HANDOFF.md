@@ -24,6 +24,7 @@ Original creature-collecting island adventure with egg discovery/theft as a late
 - Added a multi-item gamepass shop UI and per-creature sell controls.
 - Generated a square Critter Heist cover/icon artwork in the conversation. It has not yet been uploaded to the Roblox experience or committed as a binary repository asset.
 - Attempted to create the experience through Creator Hub; Roblox requires the desktop Studio application for new experience creation. No experience/place was created, and no public or private publish was performed.
+- GitHub Actions run #21 passed on the latest source commit: Rojo installation, `rojo build default.project.json`, and required-file checks all succeeded. This is a successful CI build, not a Roblox Studio playtest.
 
 ## Important current limitations
 This is a prototype and has NOT yet been run in Roblox Studio. The map is currently procedural placeholder geometry rather than final imported asset art. Egg pedestals do not yet trigger hatching. There is no 3D pet follower, trading, raid/theft system, quests, or boss encounters. Gamepass IDs are not configured, so purchases are disabled until the owner creates the experience in Roblox Studio, then creates passes in Creator Hub and the IDs are inserted into Config. Do not claim it is published or tested unless you actually verify that.
