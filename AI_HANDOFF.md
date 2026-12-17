@@ -13,12 +13,14 @@ Original creature-collecting island adventure with egg discovery/theft as a late
 ## Current implemented source
 - `default.project.json`: Rojo DataModel mapping.
 - `src/shared/Config.lua`: egg tiers, weighted pet pools, prices.
-- `src/server/Main.server.lua`: DataStore load/save, server-authoritative hatch/equip/sell, remotes, autosave.
-- `src/client/Main.client.lua`: runtime UI, hatch buttons, inventory, equip and Shift+tap sell.
+- `src/server/Main.server.lua`: DataStore load/save, server-authoritative hatch/equip/sell, remotes, autosave; failed data loads now lock economy and skip saving to protect existing data.
+- `src/server/Monetization.server.lua`: server-side gamepass ownership checks and purchase prompts; pass IDs are 0 placeholders until created.
+- `src/server/World.server.lua`: procedural three-island starter map with bridges, vegetation placeholders, spawn and egg pedestals.
+- `src/client/Main.client.lua`: runtime UI, hatch buttons, inventory, equip and a gamepass shop entry point.
 - `README.md`, `GAME_DESIGN.md`, `ASSET_SOURCES.md`.
 
 ## Important current limitations
-This is a prototype and has NOT yet been run in Roblox Studio. There is no finished island/map, world egg interaction, 3D pet follower, trading, raid/theft system, quests, or boss encounters. Do not claim it is published or tested unless you actually verify that.
+This is a prototype and has NOT yet been run in Roblox Studio. The map is currently procedural placeholder geometry rather than final imported asset art. Egg pedestals do not yet trigger hatching. There is no 3D pet follower, trading, raid/theft system, quests, or boss encounters. Gamepass IDs are not configured, so purchases are disabled until the owner creates passes in Creator Hub. Do not claim it is published or tested unless you actually verify that.
 
 ## Immediate tasks
 1. Run `rojo build default.project.json -o CritterHeist.rbxlx`.
