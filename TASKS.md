@@ -20,6 +20,7 @@
 ## Not yet verified
 - [x] Rojo build succeeds and downloadable `.rbxlx` artifact is produced (GitHub Actions run #29, 2026-12-18)
 - [ ] Luau static analysis passes
+- [x] Correct bridge heights and slopes so both island routes meet the island surfaces (CI build pending)
 - [ ] Roblox Studio multiplayer test (not run; requires desktop Studio)
 - [ ] DataStore persistence test in private test universe
 - [ ] Mobile UI test
