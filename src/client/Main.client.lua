@@ -8,6 +8,8 @@ local HatchRequest = remotes:WaitForChild("HatchRequest")
 local EquipRequest = remotes:WaitForChild("EquipRequest")
 local SellRequest = remotes:WaitForChild("SellRequest")
 local StateUpdate = remotes:WaitForChild("StateUpdate")
+local PromptPass = remotes:WaitForChild("PromptPass")
+local GetPasses = remotes:WaitForChild("GetPasses")
 
 local state = { Coins = 0, Pets = {}, Equipped = {} }
 local gui = Instance.new("ScreenGui")
@@ -69,10 +71,21 @@ button("Mystic · 1000", 220, 112, 98, function()
     message.Text = ok and ("Hatched " .. name .. " · " .. rarity) or tostring(name)
 end)
 
-label("YOUR CREATURES", 208, 24)
+local shopButton = button("GAMEPASS SHOP", 12, 202, 306, function()
+    local ok, passes = pcall(function() return GetPasses:InvokeServer() end)
+    if not ok or type(passes) ~= "table" or #passes == 0 then
+        message.Text = "Pass shop is being configured. Check back soon!"
+        return
+    end
+    local first = passes[1]
+    PromptPass:FireServer(first.Key)
+    message.Text = "Opening " .. first.Name .. "..."
+end)
+
+label("YOUR CREATURES", 246, 24)
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -24, 0, 128)
-list.Position = UDim2.fromOffset(12, 238)
+list.Size = UDim2.new(1, -24, 0, 90)
+list.Position = UDim2.fromOffset(12, 276)
 list.BackgroundColor3 = Color3.fromRGB(34, 43, 57)
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 5
@@ -93,17 +106,11 @@ local function render()
         item.TextColor3 = Color3.new(1, 1, 1)
         item.Font = Enum.Font.Gotham
         item.TextSize = 13
-        item.Text = (equipped and "✓ " or "") .. pet.Id .. " · " .. pet.Rarity .. "  |  Tap: equip · Shift: sell"
+        item.Text = (equipped and "✓ " or "") .. pet.Id .. " · " .. pet.Rarity .. "  |  Tap: equip, long press not required: use sell button below"
         item.Parent = list
         item.Activated:Connect(function()
-            local input = game:GetService("UserInputService")
-            if input:IsKeyDown(Enum.KeyCode.LeftShift) or input:IsKeyDown(Enum.KeyCode.RightShift) then
-                local ok, result = SellRequest:InvokeServer(pet.Uid)
-                message.Text = ok and ("Sold for " .. tostring(result) .. " coins.") or tostring(result)
-            else
-                local ok, result = EquipRequest:InvokeServer(pet.Uid)
-                message.Text = tostring(result)
-            end
+            local ok, result = EquipRequest:InvokeServer(pet.Uid)
+            message.Text = tostring(result)
         end)
     end
     task.defer(function() list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 6) end)
