@@ -6,8 +6,8 @@ Config.MaxEquipped = 3
 
 -- Live gamepass IDs for the existing Critter Heist experience.
 Config.Gamepasses = {
-    VIP = { Id = 2129448397, DisplayName = "VIP", Description = "VIP name tag and 2x coin rewards." },
-    ExtraSlots = { Id = 2132036354, DisplayName = "Extra Team Slots", Description = "Equip up to 5 creatures instead of 3." },
+    VIP = { Id = 2129448397, DisplayName = "Critter Heist VIP", Description = "VIP name tag and 2x coins when selling creatures." },
+    ExtraSlots = { Id = 2132036354, DisplayName = "Extra Creature Slots", Description = "Equip up to 5 creatures instead of 3." },
     LuckyHatcher = { Id = 2132342297, DisplayName = "Lucky Hatcher", Description = "Improved odds for Rare and Legendary creatures." },
 }
 Config.HatchCost = { Basic = 100, Forest = 350, Mystic = 1000 }
