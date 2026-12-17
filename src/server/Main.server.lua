@@ -16,6 +16,7 @@ local function remote(className, name)
     return item
 end
 
+local GetState = remote("RemoteFunction", "GetState")
 local HatchRequest = remote("RemoteFunction", "HatchRequest")
 local EquipRequest = remote("RemoteFunction", "EquipRequest")
 local SellRequest = remote("RemoteFunction", "SellRequest")
@@ -67,6 +68,12 @@ Players.PlayerAdded:Connect(function(player)
     sessions[player] = cleanData(ok and raw or nil)
     sendState(player)
 end)
+
+GetState.OnServerInvoke = function(player)
+    local data = sessions[player]
+    if not data then return nil end
+    return publicState(data)
+end
 
 HatchRequest.OnServerInvoke = function(player, eggName)
     if not allowed(player, "hatch", 1) then return false, "Please wait before hatching again." end
