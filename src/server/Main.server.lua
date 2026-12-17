@@ -137,7 +137,7 @@ end
 SellRequest.OnServerInvoke = function(player, uid)
     if not allowed(player, "sell", 0.5) then return false, "Slow down." end
     local data = sessions[player]
-    if not data or type(uid) ~= "string" then return false, "Invalid request." end
+    if not data or not loadedOk[player] or type(uid) ~= "string" then return false, "Your data is unavailable. Please rejoin." end
     for i, pet in ipairs(data.Pets) do
         if pet.Uid == uid then
             for j, equippedUid in ipairs(data.Equipped) do
