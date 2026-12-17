@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("CritterRemotes")
+local GetState = remotes:WaitForChild("GetState")
 local HatchRequest = remotes:WaitForChild("HatchRequest")
 local EquipRequest = remotes:WaitForChild("EquipRequest")
 local SellRequest = remotes:WaitForChild("SellRequest")
@@ -110,4 +111,10 @@ end
 
 StateUpdate.OnClientEvent:Connect(function(newState)
     if type(newState) == "table" then state = newState; render() end
+end)
+
+-- Fetch a snapshot after subscribing so the first server update cannot be missed.
+task.spawn(function()
+    local ok, snapshot = pcall(function() return GetState:InvokeServer() end)
+    if ok and type(snapshot) == "table" then state = snapshot; render() end
 end)
