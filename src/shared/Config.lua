@@ -3,6 +3,14 @@ local Config = {}
 Config.DataStoreName = "CritterHeist_PlayerData_v1"
 Config.StartingCoins = 250
 Config.MaxEquipped = 3
+
+-- Create these passes under this experience, then replace each 0 with its real Pass ID.
+-- Zero disables a pass safely until the owner configures it.
+Config.Gamepasses = {
+    VIP = { Id = 0, DisplayName = "VIP", Description = "VIP name tag and 2x coin rewards." },
+    ExtraSlots = { Id = 0, DisplayName = "Extra Team Slots", Description = "Equip up to 5 creatures instead of 3." },
+    LuckyHatcher = { Id = 0, DisplayName = "Lucky Hatcher", Description = "Improved odds for Rare and Legendary creatures." },
+}
 Config.HatchCost = { Basic = 100, Forest = 350, Mystic = 1000 }
 
 Config.Eggs = {
