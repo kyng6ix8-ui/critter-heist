@@ -10,6 +10,9 @@
 - [x] DataStore load/save with protected calls
 - [x] Periodic save and shutdown save
 - [x] Starter touch/mouse UI
+- [x] Configurable gamepass catalog and server-side ownership/purchase prompts (IDs still need to be created and configured)
+- [x] Procedural three-island placeholder map with bridges, foliage, spawn, and egg pedestals
+- [x] Prevent saving or allowing economy actions when player data fails to load
 - [x] Game design, asset register, AI handoff
 
 ## Not yet verified
@@ -21,12 +24,13 @@
 - [ ] Asset imports and license review
 
 ## Not yet implemented
-- [ ] World map and island environment
-- [ ] World egg spawn/interaction
+- [ ] Replace procedural placeholder map art with imported, reviewed CC0 environment assets
+- [ ] Connect egg pedestal ProximityPrompts to hatch flow and unlock checks
 - [ ] 3D pet followers
 - [ ] Quests and rewards
 - [ ] Trading
 - [ ] Egg heist / raid mechanics
 - [ ] Bosses and timed events
 - [ ] Production-grade exploit and economy testing
+- [ ] Configure actual gamepass IDs and test all pass benefits
 - [ ] Roblox Open Cloud publishing workflow
