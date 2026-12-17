@@ -1,5 +1,7 @@
 -- Procedural placeholder world. Replace art props with reviewed CC0 pack models later.
 local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local WorldHatchRequest = ReplicatedStorage:WaitForChild("CritterRemotes"):WaitForChild("WorldHatchRequest")
 local Lighting = game:GetService("Lighting")
 
 if Workspace:FindFirstChild("CritterHeistWorld") then
@@ -90,7 +92,7 @@ local function eggPedestal(parent, name, position, color, tier, cost)
     prompt.MaxActivationDistance = 14
     prompt.Parent = egg
     prompt.Triggered:Connect(function(player)
-        player:SetAttribute("SuggestedEgg", tier)
+        WorldHatchRequest:FireClient(player, tier)
     end)
     return stand
 end
