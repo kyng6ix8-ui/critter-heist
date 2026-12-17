@@ -1,0 +1,39 @@
+# AI Handoff — Critter Heist
+
+You are continuing an existing Roblox game project. Do not restart it, rename it, replace the architecture, or silently discard working code.
+
+## Repository
+- GitHub: https://github.com/kyng6ix8-ui/critter-heist
+- Default branch: main
+- Project uses Rojo 7 and Luau.
+
+## Product direction
+Original creature-collecting island adventure with egg discovery/theft as a later mechanic. Do not copy another game's code, map, name, UI, or proprietary assets. Use only assets with verified reuse rights; prefer CC0.
+
+## Current implemented source
+- `default.project.json`: Rojo DataModel mapping.
+- `src/shared/Config.lua`: egg tiers, weighted pet pools, prices.
+- `src/server/Main.server.lua`: DataStore load/save, server-authoritative hatch/equip/sell, remotes, autosave.
+- `src/client/Main.client.lua`: runtime UI, hatch buttons, inventory, equip and Shift+tap sell.
+- `README.md`, `GAME_DESIGN.md`, `ASSET_SOURCES.md`.
+
+## Important current limitations
+This is a prototype and has NOT yet been run in Roblox Studio. There is no finished island/map, world egg interaction, 3D pet follower, trading, raid/theft system, quests, or boss encounters. Do not claim it is published or tested unless you actually verify that.
+
+## Immediate tasks
+1. Run `rojo build default.project.json -o CritterHeist.rbxlx`.
+2. Fix all Rojo/Luau issues and run Luau lint/static analysis.
+3. Open in Studio and test with multiple clients.
+4. Fix the initial state race if the client misses StateUpdate before listeners connect; implement a GetState RemoteFunction.
+5. Add DataStore retry/backoff and safer schema validation/migration.
+6. Add a proper mobile UI layout and user feedback for remote failures.
+7. Import verified CC0 creature/environment assets; inspect all scripts in each asset.
+8. Build a playable island and egg spawn interaction.
+9. Add pet follower visuals using the imported licensed assets.
+10. Add automated CI and, only after owner configures secrets, publishing workflow.
+
+## Safety and ownership
+Never request Roblox passwords or cookies. Use scoped Open Cloud API keys stored as GitHub Actions secrets. Never print secrets in logs. Publishing must target an experience/place the repository owner controls.
+
+## Handoff reporting
+Maintain TASKS.md and update this file whenever architecture, setup, or verified test status changes. Distinguish implemented, statically checked, Studio-tested, and published.
