@@ -93,14 +93,14 @@ local function performHatch(player, eggName)
     local lucky = player:GetAttribute("Pass_LuckyHatcher") == true
     for _, pet in ipairs(pool) do
         local weight = pet.Weight
-        if lucky and (pet.Rarity == "Rare" or pet.Rarity == "Legendary") then weight *= 1.5 end
+        if lucky and (pet.Rarity == "Rare" or pet.Rarity == "Legendary") then weight *= 2 end
         total += weight
     end
     local roll = math.random(1, total)
     local chosen
     for _, pet in ipairs(pool) do
         local weight = pet.Weight
-        if lucky and (pet.Rarity == "Rare" or pet.Rarity == "Legendary") then weight *= 1.5 end
+        if lucky and (pet.Rarity == "Rare" or pet.Rarity == "Legendary") then weight *= 2 end
         roll -= weight
         if roll <= 0 then chosen = pet break end
     end
