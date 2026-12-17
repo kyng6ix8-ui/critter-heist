@@ -111,7 +111,7 @@ passLayout.Padding = UDim.new(0, 7)
 passLayout.Parent = passList
 button("GAMEPASS SHOP", 12, 202, 306, function()
     for _, child in ipairs(passList:GetChildren()) do
-        if child:IsA("Frame") then child:Destroy() end
+        if child:IsA("TextButton") then child:Destroy() end
     end
     local ok, passes = pcall(function() return GetPasses:InvokeServer() end)
     if not ok or type(passes) ~= "table" or #passes == 0 then
@@ -154,7 +154,7 @@ layout.Parent = list
 
 local function render()
     coinsLabel.Text = "Coins: " .. tostring(state.Coins)
-    for _, child in ipairs(list:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+    for _, child in ipairs(list:GetChildren()) do if child:IsA("Frame") then child:Destroy() end end
     for _, pet in ipairs(state.Pets) do
         local equipped = table.find(state.Equipped, pet.Uid) ~= nil
         local row = Instance.new("Frame")
