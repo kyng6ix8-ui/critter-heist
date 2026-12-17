@@ -20,6 +20,13 @@ jobs:
           sudo mv rojo-bin/rojo /usr/local/bin/rojo
       - name: Validate project mapping and build place
         run: rojo build default.project.json -o /tmp/CritterHeist.rbxlx
+      - name: Upload built Roblox place artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CritterHeist-place
+          path: /tmp/CritterHeist.rbxlx
+          if-no-files-found: error
+          retention-days: 14
       - name: Check required source files
         run: |
           test -s src/shared/Config.lua
