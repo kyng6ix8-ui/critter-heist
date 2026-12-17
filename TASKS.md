@@ -18,9 +18,9 @@
 - [x] Game design, asset register, AI handoff
 
 ## Not yet verified
-- [ ] Rojo build succeeds
+- [x] Rojo build succeeds (GitHub Actions run #21, 2026-12-18)
 - [ ] Luau static analysis passes
-- [ ] Roblox Studio multiplayer test
+- [ ] Roblox Studio multiplayer test (not run; requires desktop Studio)
 - [ ] DataStore persistence test in private test universe
 - [ ] Mobile UI test
 - [ ] Asset imports and license review
