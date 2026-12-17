@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Store = DataStoreService:GetDataStore(Config.DataStoreName)
@@ -18,6 +19,7 @@ end
 
 local GetState = remote("RemoteFunction", "GetState")
 local HatchRequest = remote("RemoteFunction", "HatchRequest")
+local WorldHatchRequest = remote("RemoteEvent", "WorldHatchRequest")
 local EquipRequest = remote("RemoteFunction", "EquipRequest")
 local SellRequest = remote("RemoteFunction", "SellRequest")
 local StateUpdate = remote("RemoteEvent", "StateUpdate")
@@ -79,14 +81,13 @@ GetState.OnServerInvoke = function(player)
     return publicState(data)
 end
 
-HatchRequest.OnServerInvoke = function(player, eggName)
+local function performHatch(player, eggName)
     if not allowed(player, "hatch", 1) then return false, "Please wait before hatching again." end
     local data = sessions[player]
     if not data or not loadedOk[player] then return false, "Your data is still loading. Please rejoin if this continues." end
     if type(eggName) ~= "string" or not Config.HatchCost[eggName] then return false, "Unknown egg." end
     local cost = Config.HatchCost[eggName]
     if data.Coins < cost then return false, "Not enough coins." end
-
     local pool = Config.Eggs[eggName]
     local total = 0
     local lucky = player:GetAttribute("Pass_LuckyHatcher") == true
@@ -104,13 +105,16 @@ HatchRequest.OnServerInvoke = function(player, eggName)
         if roll <= 0 then chosen = pet break end
     end
     if not chosen then return false, "Hatching failed. Try again." end
-
     data.Coins -= cost
-    local id = game:GetService("HttpService"):GenerateGUID(false)
-    table.insert(data.Pets, { Uid = id, Id = chosen.Id, Rarity = chosen.Rarity, Power = chosen.Power })
+    table.insert(data.Pets, { Uid = HttpService:GenerateGUID(false), Id = chosen.Id, Rarity = chosen.Rarity, Power = chosen.Power })
     sendState(player)
     return true, chosen.Id, chosen.Rarity
 end
+HatchRequest.OnServerInvoke = performHatch
+WorldHatchRequest.OnServerEvent:Connect(function(player, eggName)
+    local ok, result = performHatch(player, eggName)
+    if not ok then warn("World hatch denied for " .. player.UserId .. ": " .. tostring(result)) end
+end)
 
 EquipRequest.OnServerInvoke = function(player, uid)
     if not allowed(player, "equip", 0.25) then return false, "Slow down." end
