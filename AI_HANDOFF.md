@@ -15,18 +15,24 @@ Original creature-collecting island adventure with egg discovery/theft as a late
 - `src/shared/Config.lua`: egg tiers, weighted pet pools, prices.
 - `src/server/Main.server.lua`: DataStore load/save, server-authoritative hatch/equip/sell, remotes, autosave; failed data loads now lock economy and skip saving to protect existing data.
 - `src/server/Monetization.server.lua`: server-side gamepass ownership checks and purchase prompts; pass IDs are 0 placeholders until created.
-- `src/server/World.server.lua`: procedural three-island starter map with bridges, vegetation placeholders, spawn and egg pedestals.
-- `src/client/Main.client.lua`: runtime UI, hatch buttons, inventory, equip and a gamepass shop entry point.
+- `src/server/World.server.lua`: procedural three-island starter map with bridges, vegetation placeholders, spawn and egg pedestals. Egg pedestal prompts now ask the client to hatch the matching egg through the same server-authoritative hatch handler.
+- `src/client/Main.client.lua`: runtime UI, hatch buttons, inventory, equip/unequip, creature selling, and a multi-item gamepass shop. World egg prompts route through the hatch request.
 - `README.md`, `GAME_DESIGN.md`, `ASSET_SOURCES.md`.
 
+## Latest work (2026-12-18)
+- Added world pedestal hatch routing into the server hatch handler.
+- Added a multi-item gamepass shop UI and per-creature sell controls.
+- Generated a square Critter Heist cover/icon artwork in the conversation. It has not yet been uploaded to the Roblox experience or committed as a binary repository asset.
+- Attempted to create the experience through Creator Hub; Roblox requires the desktop Studio application for new experience creation. No experience/place was created, and no public or private publish was performed.
+
 ## Important current limitations
-This is a prototype and has NOT yet been run in Roblox Studio. The map is currently procedural placeholder geometry rather than final imported asset art. Egg pedestals do not yet trigger hatching. There is no 3D pet follower, trading, raid/theft system, quests, or boss encounters. Gamepass IDs are not configured, so purchases are disabled until the owner creates passes in Creator Hub. Do not claim it is published or tested unless you actually verify that.
+This is a prototype and has NOT yet been run in Roblox Studio. The map is currently procedural placeholder geometry rather than final imported asset art. Egg pedestals do not yet trigger hatching. There is no 3D pet follower, trading, raid/theft system, quests, or boss encounters. Gamepass IDs are not configured, so purchases are disabled until the owner creates the experience in Roblox Studio, then creates passes in Creator Hub and the IDs are inserted into Config. Do not claim it is published or tested unless you actually verify that.
 
 ## Immediate tasks
 1. Run `rojo build default.project.json -o CritterHeist.rbxlx`.
 2. Fix all Rojo/Luau issues and run Luau lint/static analysis.
 3. Open in Studio and test with multiple clients.
-4. Fix the initial state race if the client misses StateUpdate before listeners connect; implement a GetState RemoteFunction.
+4. GetState RemoteFunction and client subscription/snapshot synchronization are implemented; still verify in Studio.
 5. Add DataStore retry/backoff and safer schema validation/migration.
 6. Add a proper mobile UI layout and user feedback for remote failures.
 7. Import verified CC0 creature/environment assets; inspect all scripts in each asset.
