@@ -1,6 +1,6 @@
 # Critter Heist
 
-A Roblox creature-collection prototype built with Luau and Rojo. The first milestone includes server-authoritative egg hatching, creature inventory, equip/unequip, selling, currency, and DataStore persistence.
+A Roblox creature-collection prototype built with Luau and Rojo. The first milestone includes server-authoritative egg hatching (including world egg pedestals), creature inventory, equip/unequip, selling, currency, DataStore persistence, and a configurable gamepass shop UI.
 
 ## Requirements
 - Roblox Studio (Windows or macOS)
@@ -25,7 +25,7 @@ Open the resulting place in Roblox Studio and test with **Start Server** and at 
 Publish a private test experience you own, enable **Game Settings → Security → Enable Studio Access to API Services**, and test with a separate test universe where possible. Never use production player data for experiments.
 
 ## Current scope and known limitations
-This is a functional systems prototype, not a finished commercial simulator. It does not yet include a designed island map, imported creature meshes, egg world interactions, pet-follow visuals, trading, theft/raid mechanics, boss encounters, or production-grade analytics. Add licensed assets only after reviewing their individual licenses and inspecting imported files for scripts. The starter UI creates its own interface at runtime.
+This is an early playable-systems prototype, not a finished commercial simulator. It includes a procedural three-island placeholder map and working source-side egg pedestal routing, but has not been opened or tested in Roblox Studio. Imported creature meshes, pet-follow visuals, trading, theft/raid mechanics, boss encounters, and production-grade analytics remain outstanding. Gamepass IDs remain zero placeholders until the Roblox experience and passes are created. Add licensed assets only after reviewing their individual licenses and inspecting imported files for scripts. The starter UI creates its own interface at runtime.
 
 ## Security
 All currency changes, hatch rolls, inventory changes, equip operations, and sales are validated on the server. Never trust client-supplied prices, pet stats, rarity, or currency. Do not commit Roblox API keys, cookies, or other secrets.
