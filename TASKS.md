@@ -12,6 +12,8 @@
 - [x] Starter touch/mouse UI
 - [x] Configurable gamepass catalog and server-side ownership/purchase prompts (IDs still need to be created and configured)
 - [x] Procedural three-island placeholder map with bridges, foliage, spawn, and egg pedestals
+- [x] Connect world egg pedestal prompts to the server-authoritative hatch flow
+- [x] Add multi-pass shop UI and creature sell controls
 - [x] Prevent saving or allowing economy actions when player data fails to load
 - [x] Game design, asset register, AI handoff
 
@@ -33,4 +35,5 @@
 - [ ] Bosses and timed events
 - [ ] Production-grade exploit and economy testing
 - [ ] Configure actual gamepass IDs and test all pass benefits
+- [ ] Create the Roblox experience in desktop Studio (Creator Hub browser cannot create experiences)
 - [ ] Roblox Open Cloud publishing workflow
