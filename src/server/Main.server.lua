@@ -23,6 +23,7 @@ local SellRequest = remote("RemoteFunction", "SellRequest")
 local StateUpdate = remote("RemoteEvent", "StateUpdate")
 
 local sessions = {}
+local loadedOk = {}
 local lastAction = {}
 
 local function cleanData(raw)
@@ -45,7 +46,7 @@ end
 
 local function save(player)
     local data = sessions[player]
-    if not data then return end
+    if not data or not loadedOk[player] then return end
     local ok, err = pcall(function()
         Store:SetAsync("u_" .. player.UserId, data)
     end)
@@ -63,22 +64,25 @@ end
 Players.PlayerAdded:Connect(function(player)
     local ok, raw = pcall(function() return Store:GetAsync("u_" .. player.UserId) end)
     if not ok then
-        warn("CritterHeist load failed for " .. player.UserId .. "; using session defaults")
+        warn("CritterHeist load failed for " .. player.UserId .. "; gameplay locked to protect saved data")
+        loadedOk[player] = false
+        return
     end
-    sessions[player] = cleanData(ok and raw or nil)
+    sessions[player] = cleanData(raw)
+    loadedOk[player] = true
     sendState(player)
 end)
 
 GetState.OnServerInvoke = function(player)
     local data = sessions[player]
-    if not data then return nil end
+    if not data or not loadedOk[player] then return nil end
     return publicState(data)
 end
 
 HatchRequest.OnServerInvoke = function(player, eggName)
     if not allowed(player, "hatch", 1) then return false, "Please wait before hatching again." end
     local data = sessions[player]
-    if not data then return false, "Your data is still loading." end
+    if not data or not loadedOk[player] then return false, "Your data is still loading. Please rejoin if this continues." end
     if type(eggName) ~= "string" or not Config.HatchCost[eggName] then return false, "Unknown egg." end
     local cost = Config.HatchCost[eggName]
     if data.Coins < cost then return false, "Not enough coins." end
@@ -104,7 +108,7 @@ end
 EquipRequest.OnServerInvoke = function(player, uid)
     if not allowed(player, "equip", 0.25) then return false, "Slow down." end
     local data = sessions[player]
-    if not data or type(uid) ~= "string" then return false, "Invalid request." end
+    if not data or not loadedOk[player] or type(uid) ~= "string" then return false, "Your data is unavailable. Please rejoin." end
     local found = false
     for _, pet in ipairs(data.Pets) do if pet.Uid == uid then found = true break end end
     if not found then return false, "Creature not found." end
@@ -140,6 +144,7 @@ end
 Players.PlayerRemoving:Connect(function(player)
     save(player)
     sessions[player] = nil
+    loadedOk[player] = nil
     lastAction[player] = nil
 end)
 
