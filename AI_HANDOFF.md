@@ -20,6 +20,7 @@ Original creature-collecting island adventure with egg discovery/theft as a late
 - `README.md`, `GAME_DESIGN.md`, `ASSET_SOURCES.md`.
 
 ## Latest work (2026-12-18)
+- Corrected both floating-island bridge slopes/heights in `World.server.lua`; commit `95688c0`. GitHub Actions run #33 is queued for validation.
 - Added world pedestal hatch routing into the server hatch handler.
 - Added a multi-item gamepass shop UI and per-creature sell controls.
 - Generated a square Critter Heist cover/icon artwork in the conversation. It has not yet been uploaded to the Roblox experience or committed as a binary repository asset.
@@ -32,7 +33,7 @@ Original creature-collecting island adventure with egg discovery/theft as a late
 - GitHub Actions run #21 passed on the latest source commit: Rojo installation, `rojo build default.project.json`, and required-file checks all succeeded. This is a successful CI build, not a Roblox Studio playtest.
 
 ## Important current limitations
-This is a prototype and has NOT yet been run in Roblox Studio. The map is currently procedural placeholder geometry rather than final imported asset art. Egg pedestals do not yet trigger hatching. There is no 3D pet follower, trading, raid/theft system, quests, or boss encounters. Gamepass IDs are configured, but purchase prompts and benefits still require an in-Studio test. The place code is not yet live. Do not claim it is published or tested unless you actually verify that.
+This is a prototype and has NOT yet been run in Roblox Studio. The map is currently procedural placeholder geometry rather than final imported asset art. Egg pedestals route to the server-authoritative hatch handler; both island bridges now slope to meet island surface heights. There is no 3D pet follower, trading, raid/theft system, quests, or boss encounters. Gamepass IDs are configured, but purchase prompts and benefits still require an in-Studio test. The place code is not yet live. Do not claim it is published or tested unless you actually verify that.
 
 ## Immediate tasks
 1. Download the `CritterHeist-place` artifact from GitHub Actions run #29, or run `rojo build default.project.json -o CritterHeist.rbxlx`.
