@@ -4,8 +4,7 @@ Config.DataStoreName = "CritterHeist_PlayerData_v1"
 Config.StartingCoins = 250
 Config.MaxEquipped = 3
 
--- Create these passes under this experience, then replace each 0 with its real Pass ID.
--- Zero disables a pass safely until the owner configures it.
+-- Live gamepass IDs for the existing Critter Heist experience.
 Config.Gamepasses = {
     VIP = { Id = 2129448397, DisplayName = "VIP", Description = "VIP name tag and 2x coin rewards." },
     ExtraSlots = { Id = 2132036354, DisplayName = "Extra Team Slots", Description = "Equip up to 5 creatures instead of 3." },
