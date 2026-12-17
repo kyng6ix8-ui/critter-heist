@@ -1,0 +1,148 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Store = DataStoreService:GetDataStore(Config.DataStoreName)
+
+local remotes = Instance.new("Folder")
+remotes.Name = "CritterRemotes"
+remotes.Parent = ReplicatedStorage
+
+local function remote(className, name)
+    local item = Instance.new(className)
+    item.Name = name
+    item.Parent = remotes
+    return item
+end
+
+local HatchRequest = remote("RemoteFunction", "HatchRequest")
+local EquipRequest = remote("RemoteFunction", "EquipRequest")
+local SellRequest = remote("RemoteFunction", "SellRequest")
+local StateUpdate = remote("RemoteEvent", "StateUpdate")
+
+local sessions = {}
+local lastAction = {}
+
+local function cleanData(raw)
+    local data = type(raw) == "table" and raw or {}
+    return {
+        Coins = math.max(0, math.floor(tonumber(data.Coins) or Config.StartingCoins)),
+        Pets = type(data.Pets) == "table" and data.Pets or {},
+        Equipped = type(data.Equipped) == "table" and data.Equipped or {},
+    }
+end
+
+local function publicState(data)
+    return { Coins = data.Coins, Pets = data.Pets, Equipped = data.Equipped }
+end
+
+local function sendState(player)
+    local data = sessions[player]
+    if data then StateUpdate:FireClient(player, publicState(data)) end
+end
+
+local function save(player)
+    local data = sessions[player]
+    if not data then return end
+    local ok, err = pcall(function()
+        Store:SetAsync("u_" .. player.UserId, data)
+    end)
+    if not ok then warn("CritterHeist save failed for " .. player.UserId .. ": " .. tostring(err)) end
+end
+
+local function allowed(player, key, cooldown)
+    local now = os.clock()
+    lastAction[player] = lastAction[player] or {}
+    if now - (lastAction[player][key] or 0) < cooldown then return false end
+    lastAction[player][key] = now
+    return true
+end
+
+Players.PlayerAdded:Connect(function(player)
+    local ok, raw = pcall(function() return Store:GetAsync("u_" .. player.UserId) end)
+    if not ok then
+        warn("CritterHeist load failed for " .. player.UserId .. "; using session defaults")
+    end
+    sessions[player] = cleanData(ok and raw or nil)
+    sendState(player)
+end)
+
+HatchRequest.OnServerInvoke = function(player, eggName)
+    if not allowed(player, "hatch", 1) then return false, "Please wait before hatching again." end
+    local data = sessions[player]
+    if not data then return false, "Your data is still loading." end
+    if type(eggName) ~= "string" or not Config.HatchCost[eggName] then return false, "Unknown egg." end
+    local cost = Config.HatchCost[eggName]
+    if data.Coins < cost then return false, "Not enough coins." end
+
+    local pool = Config.Eggs[eggName]
+    local total = 0
+    for _, pet in ipairs(pool) do total += pet.Weight end
+    local roll = math.random(1, total)
+    local chosen
+    for _, pet in ipairs(pool) do
+        roll -= pet.Weight
+        if roll <= 0 then chosen = pet break end
+    end
+    if not chosen then return false, "Hatching failed. Try again." end
+
+    data.Coins -= cost
+    local id = game:GetService("HttpService"):GenerateGUID(false)
+    table.insert(data.Pets, { Uid = id, Id = chosen.Id, Rarity = chosen.Rarity, Power = chosen.Power })
+    sendState(player)
+    return true, chosen.Id, chosen.Rarity
+end
+
+EquipRequest.OnServerInvoke = function(player, uid)
+    if not allowed(player, "equip", 0.25) then return false, "Slow down." end
+    local data = sessions[player]
+    if not data or type(uid) ~= "string" then return false, "Invalid request." end
+    local found = false
+    for _, pet in ipairs(data.Pets) do if pet.Uid == uid then found = true break end end
+    if not found then return false, "Creature not found." end
+
+    for i, equippedUid in ipairs(data.Equipped) do
+        if equippedUid == uid then table.remove(data.Equipped, i); sendState(player); return true, "Unequipped." end
+    end
+    if #data.Equipped >= Config.MaxEquipped then return false, "Your team is full." end
+    table.insert(data.Equipped, uid)
+    sendState(player)
+    return true, "Equipped."
+end
+
+SellRequest.OnServerInvoke = function(player, uid)
+    if not allowed(player, "sell", 0.5) then return false, "Slow down." end
+    local data = sessions[player]
+    if not data or type(uid) ~= "string" then return false, "Invalid request." end
+    for i, pet in ipairs(data.Pets) do
+        if pet.Uid == uid then
+            for j, equippedUid in ipairs(data.Equipped) do
+                if equippedUid == uid then table.remove(data.Equipped, j) break end
+            end
+            local value = math.max(10, math.floor((tonumber(pet.Power) or 1) * 20))
+            table.remove(data.Pets, i)
+            data.Coins += value
+            sendState(player)
+            return true, value
+        end
+    end
+    return false, "Creature not found."
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    save(player)
+    sessions[player] = nil
+    lastAction[player] = nil
+end)
+
+game:BindToClose(function()
+    for player in pairs(sessions) do save(player) end
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(60)
+        for player in pairs(sessions) do save(player) end
+    end
+end)
